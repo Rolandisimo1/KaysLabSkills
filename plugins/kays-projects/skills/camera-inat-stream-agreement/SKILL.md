@@ -22,7 +22,7 @@ model extension for when the screen flags something.
 
 This skill has repeatedly been skipped at the moment it was most needed,
 because the work in hand looked like figure-building rather than like
-"reporting a trend". It is the same workflow either way. Run these four
+"reporting a trend". It is the same workflow either way. Run these five
 checks against anything that shows a trend, a surface, a change map, or a
 comparison of the two streams.
 
@@ -41,6 +41,10 @@ comparison of the two streams.
    leaving the comparison looking complete.
 4. **Say whether the urban-rural screen has been run** (section 3). Its
    default outcome is "not assessed", which is not agreement.
+5. **Say whether the fit is on the scale-corrected code.** Check the run's
+   `year_scaling` file: if the camera and iNat `year_sd` differ, the fit
+   carries the year bug (and the soil bug) and its joint estimates are
+   provisional. Say so in the artifact.
 
 If any of 2-4 is unavailable for the window being reported, publish a
 coverage table saying which of the three assessments exist and which do not.
@@ -92,8 +96,9 @@ constant shift that leaves spatial variation intact:
                                 + year_beta      * (span / sd_cam)
 
 with `sd_inat` and `sd_cam` the two `year_sd` values in the run's
-`year_scaling` file -- the blocks standardise year differently, so using one
-scaling for both is wrong. This took sign disagreements from three to one and
+`year_scaling` file -- in pre-fix fits the blocks standardise year
+differently (the scaling bug above), so using one scaling for both is wrong;
+in fits on the corrected code `sd_inat` equals `sd_cam`. This took sign disagreements from three to one and
 the median gap between surface and reported trend to 0.76 pp/yr. Implemented
 in `reportlib/figures_products.py:abundance_change`, which returns both
 `as_fitted_pct_yr` and the anchored `pct_per_year`.
@@ -118,9 +123,31 @@ This is not a small correction. For bobcat the two differ in sign:
 `year_beta` is +1.0%/yr while `total_var_beta` is -3.4%/yr. A report built on
 the summed parameter would have stated a bobcat decline.
 
-**Convert to percent per calendar year before comparing anything.** The two
-submodels standardise their year covariate on different distributions, so the
-raw coefficients are not on a common scale and their sum mixes two scales.
+**KNOWN MODEL BUG (found by outside code review, November 2026): the two
+submodels standardise year on different distributions, yet `year_beta`
+enters both.** The fits use `year_occ = scale(deployment years)` and
+`year_vals = scale(calendar years)`. Because camera deployments are skewed
+toward recent years, one calendar year is a different number of units in
+each submodel:
+- five-year fits: median 1.08 times as many units on the camera scale
+  (range 1.01-1.29, 53 fits);
+- full-record fits: 2.4 times (range 1.3-3.5, 43 fits).
+
+So `year_var` absorbs a unit conversion, and `total_var_beta` adds two scales.
+Soil is also z-scored for cameras but raw in `make_inat_xdat`, under the same
+`occ_beta`. **Every joint fit made before the fix is provisional.** The
+camera-only control fits are unaffected by both bugs and are the clean
+reference.
+
+The fix is to standardise both year covariates with the window's
+calendar-year mean and SD, apply the camera scaling factors to soil on the
+iNat side, and assert both in the prep script (`hierarchical-ecological-models`,
+"Shared-parameter scale audit"). Until a fit is confirmed on the fixed code,
+check its `year_scaling` file: if `year_sd` differs between the two submodels,
+the fit carries the bug.
+
+**Convert to percent per calendar year before comparing anything**, using each
+submodel's own year SD for pre-fix fits; after the fix one step serves both.
 `mu`-derived trends are a THIRD quantity: a trend fitted to `mu` is the
 iNaturalist parameter attenuated by `theta1` (0.52-0.85 in practice), so it
 runs shallower than either coefficient. Any figure showing one of these must

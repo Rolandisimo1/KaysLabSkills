@@ -1,6 +1,6 @@
 ---
 name: integrated-data-stream-models
-description: "Combining two or more data streams with different observation processes into one model: which parameter is the reportable estimate, how to test whether the streams describe the same underlying surface, and how to report what each stream contributed. Load BEFORE building any figure, map, table or report section from an integrated or data-fusion model -- including abundance or intensity surfaces, change maps, covariate effects, and any comparison between streams -- not only when writing conclusions. Use for integrated species distribution models, presence-only plus presence-absence fusion, structured survey plus opportunistic or citizen-science data, sensor plus survey fusion, and any joint likelihood where one stream has measured effort and another does not. Also use when deciding whether a pattern is real or an observation artifact, and when interpreting coupling or scaling parameters linking one stream's intensity to another's."
+description: "Combining two or more data streams with different observation processes into one model: which parameter is the reportable estimate, how to test whether the streams describe the same underlying surface, and how to report what each stream contributed. Load BEFORE building any figure, map, table or report section from an integrated or data-fusion model (surfaces, change maps, covariate effects, stream comparisons), not only when writing conclusions. Use for integrated species distribution models, presence-only plus presence-absence fusion, structured survey plus opportunistic or citizen-science data, sensor plus survey fusion, and any joint likelihood where one stream has measured effort and another does not. Also use when deciding whether a pattern is real or an observation artifact, and when interpreting coupling or scaling parameters linking one stream's intensity to another's. Also use when writing joint-model prep or model code: shared parameters must multiply covariates on one scale in every likelihood."
 ---
 
 # Integrated models over multiple data streams
@@ -17,7 +17,7 @@ streams agree without using the statistic the model already provides.
 
 ## 0. Checklist, before any artifact leaves your hands
 
-Run these four against anything that shows an estimate, a surface, a change
+Run these five against anything that shows an estimate, a surface, a change
 map, or a comparison between streams. The work usually looks like
 figure-building rather than like inference, which is exactly why this gets
 skipped.
@@ -35,6 +35,11 @@ skipped.
    leaving the comparison looking complete.
 4. **Say whether the composition screen has been run** (section 4). Its
    default outcome is "not assessed", which is not the same as agreement.
+
+5. **Confirm every shared parameter multiplies the same units in every
+   likelihood** (one set of scaling factors for all streams, same year
+   standardisation). If this has not been verified for the fit in hand, its
+   estimates are provisional.
 
 If any of 2-4 is unavailable, publish a coverage table naming which checks
 exist and which do not. A reader cannot distinguish a missing check from a
@@ -64,9 +69,21 @@ model's authority.
 
 These two can differ in sign. Check before assuming the choice is cosmetic.
 
-**Convert to interpretable units before comparing anything.** Submodels
-routinely standardise a shared covariate over different distributions, so
-their raw coefficients are not on a common scale and the sum mixes two scales.
+**A shared or summed parameter must multiply the same quantity, in the same
+units, in every likelihood.** If the submodels standardise the covariate it
+multiplies over different distributions (deployment-weighted against calendar
+years, z-scored against raw), the model is wrong, not merely awkward to
+report: the sink then absorbs a unit conversion instead of the
+opportunistic-stream signal, and the anchored parameter is pulled toward the
+distorted coupling. Standardise every shared covariate once, with one set of
+scaling factors, for all streams, and assert it in the data-prep code before
+fitting (see `hierarchical-ecological-models`, "Shared-parameter scale audit").
+**If you find yourself converting each stream's coefficient with its own
+step to report "the same" parameter, treat it as a model bug and fix the
+model.**
+
+Once the scales match, still convert to interpretable units (percent per
+year, say) before comparing anything.
 
 **A third quantity hides here.** A trend fitted to the opportunistic stream's
 *expected counts* is the opportunistic parameter attenuated by the coupling

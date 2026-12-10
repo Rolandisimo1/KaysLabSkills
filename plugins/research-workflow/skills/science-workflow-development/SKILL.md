@@ -136,6 +136,19 @@ So whenever you edit or publish a skill, make the same change in
 `plugins/<group>/skills/<skill-name>/` in the repo, in the same turn. Do not
 leave it for later: the edit is cheap now and invisible in a week.
 
+**Roland's local clone is `~/claude_code/lab-skills`.** A skill change proposed
+as a review card (propose_skills) changes only the account copy once he saves
+it; the clone is not touched. So in the same turn as any card, also write the
+updated `SKILL.md` into the clone at `plugins/<group>/skills/<skill-name>/`,
+keeping the clone's frontmatter layout and replacing only the description and
+body. Then tell Roland the files are changed in the clone and need a commit on
+a new branch and a pull request (GitHub Desktop is fine). Do not commit from a
+sandboxed shell that cannot delete files: git leaves `.lock` files behind there.
+
+At the start of any skill edit, compare the account copies with the clone
+(body and description; ignore the account's `metadata:` block) and sync any
+other drift in the same pass.
+
 **Staging is not enough: commit on a new branch, push, and open a pull
 request.** Do not commit skill edits straight to a local `main`, and do not
 reuse a branch whose pull request is already merged. Before concluding that an

@@ -108,6 +108,55 @@ a sentence's subject is an abstraction and its verb is mental action (means,
 shows, argues, suggests, carries weight), or when it states what was not done
 instead of what was, rewrite it plain.
 
+## Sentences written for their shape
+
+A second failure mode that reads as machine-written, and one that passes every
+check above. These sentences are grammatical, concrete, and often true. Each
+was built for a pleasing form, and in each case a specific fact would have
+been the better use of the words. Roland caught all five of these in a single
+paragraph about accelerometers and video.
+
+**1. Balanced antithesis.** Two clauses of matched grammatical shape pivoting
+on one contrast, where a single plain sentence carries the fact.
+- Avoid: "An accelerometer records an animal's motion from on the animal, and
+  video records the same motion from outside it."
+- Prefer: "Both record the same behaviors, one from on the animal and one from
+  a distance."
+- The test: if you could swap the two halves and the sentence would still
+  sound good, it was written for sound. A sentence carrying information
+  usually breaks when you swap it.
+
+**2. The short declarative as drumbeat.** A brief punchy sentence dropped
+between longer ones to mark a turn. Pattern 8 above covers true fragments;
+this is a complete sentence doing the same rhetorical job.
+- Avoid: "We see those pairs as a training signal."
+- Prefer: fold the claim into the sentence that explains it, or give the short
+  sentence real content of its own ("Few datasets pair them today.").
+
+**3. Flourish standing in for the specific.** An evocative phrase occupying
+the slot where a number, a name, a method, or a dataset belongs.
+- Avoid: "...from animals nobody ever filmed"; "...extend what a single tag
+  can tell us."
+- Prefer: name the thing. Which archives, how many individuals, which
+  sensors, what the model would be asked to do.
+- The test: if the phrase would survive unchanged in a paper about a
+  different system, it is doing no work in this one.
+
+**4. The rule of three.** Three parallel clauses, three-item lists, or a
+three-beat build used as the default rhythm of every paragraph. Two items or
+four are often the honest count; three is the count that appears when a
+writer is listening to the cadence. Count the items because the data has that
+many, and let the list be as long or short as it is.
+
+**5. Keyword echo for cadence.** Repeating a word across consecutive
+sentences for rhythm ("the same motion ... the same behaviors ... the same
+thing"). Repeat a term when the referent is identical and the repetition
+removes ambiguity. Otherwise vary the wording or cut the sentence.
+
+The repair for all five is one move: decide what the sentence must tell the
+reader, write that, and spend the recovered words on the specifics the shape
+was standing in for. Let sentence length vary because the content varies.
+
 ## Delivery format
 
 Prose deliverables (manuscripts, sections, reviews, reports, memos, methods
@@ -121,6 +170,11 @@ hyperlinks, and checks on the output file.
 - Every sentence has a concrete subject; no abstraction is doing the acting.
 - No sentence states what was not done in place of what was.
 - No "rather than," "not merely," or self-grading sentence.
+- No sentence whose two halves could swap places without loss of meaning.
+- No short declarative dropped in only to mark a turn.
+- No evocative phrase sitting where a number, name, method, or dataset belongs.
+- Lists are as long as the data makes them, not three items by default.
+- Sentence lengths vary because the content varies.
 - Every claim of care or rigor is backed by a number or a named check.
 - Limitations are one plain sentence each.
 - No em dashes (popular register: spaced hyphens allowed).
