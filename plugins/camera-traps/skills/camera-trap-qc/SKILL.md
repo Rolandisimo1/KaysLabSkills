@@ -1,6 +1,6 @@
 ---
 name: camera-trap-qc
-description: Quality-control checks and analysis conventions for multi-project camera trap data (Wildlife Insights, eMammal, Snapshot USA, Candid Critters exports) before diel-activity, occupancy, or detection-rate modelling. Catches timezone storage inconsistencies and per-camera clock faults, malformed camera array definitions, repeated-site sample-size inflation, cross-project name-substring and spatial pre-block pooling errors, sun-time effort bias, and shared-denominator artifacts in rate-vs-metric regressions. Requires timezonefinder for correct local-clock sunrise/sunset. Pairs with mdd-taxonomy for species-name resolution. Use when handed a deployments/sequences table, when combining camera trap projects, or when reviewing an activity-pattern analysis.
+description: Quality-control checks and analysis conventions for multi-project camera trap data (Wildlife Insights, eMammal, Snapshot USA, Candid Critters exports) before diel-activity, occupancy, or detection-rate modelling. Catches timezone storage inconsistencies and per-camera clock faults, malformed camera array definitions, repeated-site sample-size inflation, cross-project name-substring and spatial pre-block pooling errors, camera height and angle effects on which species are detected, project-level species misidentification (look-alike and out-of-range screens), sun-time effort bias, and shared-denominator artifacts in rate-vs-metric regressions. Requires timezonefinder for correct local-clock sunrise/sunset. Pairs with mdd-taxonomy for species-name resolution. Use when handed a deployments/sequences table, when combining camera trap projects, or when reviewing an activity-pattern analysis.
 metadata:
   authored_via: "claude-science"
   published_by: "agent"
@@ -650,6 +650,102 @@ DIFFERENT species' detection rate (predator, competitor) does not share the
 denominator — median ratios there were 0.10-0.12, and simulating the predator's
 counts as well REDUCED the null. So a predator-rate covariate is safe where a
 self-rate covariate is not.
+
+## Camera height and angle: screen placement before pooling projects
+
+A public multi-project pool mixes cameras set for different jobs: drift fences
+(AHDriFT) and small-mammal or herp cameras pointed at the ground, canopy cameras,
+chest-height cameras on deer studies. Project names catch only some of them.
+The placement fields catch more, and they change which species get detected.
+
+**Where the fields are.** Wildlife Insights deployments carry `camera height`
+(Knee height, Chest height, Canopy, Other, Unknown) and `camera angle`
+(Parallel, Pointed Downward, Varies, Other, Unknown), both picked from a fixed
+list. Neither field is ever blank, and no free-text field explains "Other".
+eMammal and other non-WI deployments have no placement record at all. Snapshot
+USA protocol is knee height and parallel, but its own records sometimes say
+otherwise (711 of 15,537 Snapshot deployments in the v4 pool): go by the record.
+
+**Measured effect** (v4 lower-48 pool, 74,071 deployments with at least 7
+camera-nights; Poisson model of wild-mammal detection-days with 100 km cell
+fixed effects, offset log camera-nights, reference knee height and parallel,
+95% intervals from a cell bootstrap):
+
+| Placement | < 200 g | < 1 kg | 1–15 kg | > 15 kg |
+|---|---|---|---|---|
+| Knee, pointed down (1,306) | 3.9 [2.3, 6.5] | 1.4 [1.1, 1.6] | 0.71 [0.50, 0.90] | 0.61 [0.29, 1.02] |
+| Chest, parallel (4,327) | 0.32 [0.19, 0.61] | 0.31 [0.21, 0.43] | 0.64 [0.55, 0.75] | 0.90 [0.78, 1.04] |
+| Chest, pointed down (2,369) | 0.91 [0.35, 2.0] | 0.95 [0.50, 1.5] | 0.99 [0.73, 1.4] | 0.86 [0.74, 1.0] |
+| Chest or other height, varies (2,015) | 0.05–0.06 | 0.22–0.23 | 0.30–0.71 | 0.86–0.94 |
+| Unknown height and angle (604) | 0.67 [0.03, 1.2] | 0.64 [0.23, 1.0] | 0.54 [0.33, 0.83] | 0.68 [0.49, 0.92] |
+
+Species by species, chest-height parallel cameras recorded 0.11× the
+*Peromyscus*, 0.16× the red squirrels, 0.31× the eastern gray squirrels and
+0.29× the opossums of knee-height cameras in the same cells, against 0.85–0.90×
+for deer and coyote. Knee-height downward cameras recorded 6.7× the
+*Peromyscus* and 0.55× the white-tailed deer. A downward tilt from chest height
+roughly restores the knee-height mix. A camera's height and angle are therefore
+a detection covariate for every species under about 5 kg, and a placement mix
+that changes across years moves a trend.
+
+**Project screen.** For each project and placement class, compare observed
+small (< 1 kg) and large (> 15 kg) detection-days with those expected from
+knee-height, parallel cameras of *other* projects in the same 100 km cell (at
+least 300 such camera-nights). The tilt is log(O/E small) − log(O/E large).
+Use the 5th–95th percentile of knee-height, parallel projects as the normal
+range. This screen separates the two standards only moderately: projects
+recorded as knee height and pointed down score higher than knee-height,
+parallel projects 76% of the time, and only 37% of them fall above the 95th
+percentile, because knee-height, parallel projects already span a 45-fold
+range in tilt. Use the screen to check a project whose field reads "Other" or
+"Unknown" (CDFW's Bobcat Program, recorded as height "Other" and parallel,
+fell inside the normal range in all six regions), not to overrule a recorded
+"Pointed Downward".
+
+Code: `raw_cam_data_v4/placement_screen/height_test/` (01_reduce.py,
+02_placement_test.py) in the trend-mapping project.
+
+## Species-ID quality: screen projects before pooling
+
+Public projects vary in how carefully species were identified. Two screens find the
+careless ones. Use expert-checked projects (here the fleet) as the reference for
+every threshold.
+
+1. **Look-alike pairs.** Two different species of the same family recorded at the
+   same camera within 60 s, almost always in the same sequence. Two look-alike
+   species together in one sequence almost never happens in nature; when it shows up
+   often, the identifier was labelling one animal two ways (eastern/western gray
+   squirrel, jackrabbit/cottontail, coyote/grey fox, mule/white-tailed deer, elk/mule
+   deer). Wildlife Insights event tables store one species per row, so build the pairs
+   from the time stamps, not from sequence IDs. Leave out pairs where one label is
+   above species level ("Rabbit and Hare Family" next to "Desert Cottontail"): those
+   are one animal labelled at two levels in one burst, which double-counts events but
+   is not a misidentification. In v4b, fleet projects ran at a median of 0 and a 95th
+   percentile of 2.3 look-alike pairs per 1,000 events. Flag a project with 10 or more
+   pairs and a rate above the fleet 95th percentile; flag a deployment with 3 or more
+   pairs.
+2. **Out of range.** A species recorded where neither iNaturalist (any year) nor a
+   different camera project has it within about 150 km. Match names through MDD IDs,
+   never as text: *Cervus elaphus* against *Cervus canadensis* and the *Peromyscus*
+   splits made every elk and many deermice look out of range in the first pass. Drop
+   domestic labels (llama, dog-on-leash) first. One record here and there is normal,
+   and some flags are real animals in places iNaturalist covers thinly (black bear in
+   west Texas and Louisiana, lynx in Montana, marsh rabbit in Alabama): keep a short
+   list of confirmed occurrences. A project is careless when out-of-range records are
+   common: flag at 10 or more detection-days and 1% or more of its detection-days. In
+   v4b that flagged 5 projects, among them western gray squirrels in Vermont and
+   Kansas and California ground squirrels in eastern Oregon.
+
+**Action rule (Roland Kays, 2026-12-10).** A flagged project with fewer than 100
+deployments is dropped whole. In a large flagged project, and in unflagged projects,
+drop the deployments with 3 or more look-alike pairs; where the identifier field
+(Wildlife Insights `identified_by`) is available, check whether the problem traces to
+particular identifiers before deciding. In v4b: 34 projects flagged (19 small or
+medium, 784 deployments; 15 large, 4,585 deployments), and 320 deployments with 3 or
+more look-alike pairs in the remaining projects, 106 of them in Snapshot USA.
+
+Code: `raw_cam_data_v4/placement_screen/height_test/` (03_cooccur.py,
+05_pair_detail.py, 04_id_quality_screen.py) in the trend-mapping project.
 
 ## Two analysis conventions that follow
 
