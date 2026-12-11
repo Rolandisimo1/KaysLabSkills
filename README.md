@@ -18,9 +18,10 @@ related skills; install only the groups you use.
 | `camera-traps` | camera-trap-qc, camera-trap-activity-analysis, camtrap-interaction-analysis | lab |
 | `computer-vision` | wildlife-cv-pipeline | lab |
 | `movement` | gps-tracking-analysis, biologging-acc-imu, step-selection-functions | lab |
-| `modeling` | hierarchical-ecological-models | lab |
+| `modeling` | hierarchical-ecological-models, integrated-data-stream-models | lab |
 | `data-and-compute` | mdd-taxonomy, earth-engine, geocode-locations, hazel-hpc | lab |
-| `kays-writing` | kays-writing-style, kays-analysis-report-standards | Roland, and anyone drafting text for him |
+| `figures-and-reports` | phylopic-silhouettes, science-data-dashboard | lab |
+| `kays-writing` | kays-writing-style, kays-analysis-report-standards, kays-presentations | Roland, and anyone drafting text for him |
 | `kays-personal` | wildlife-pop-env | Roland only (Claude Science) |
 | `kays-projects` | camera-inat-stream-agreement, diel-activity-conventions | Roland only; each should move into its project's repo |
 

@@ -28,7 +28,7 @@
     {
       "name": "modeling",
       "source": "./plugins/modeling",
-      "description": "Hierarchical occupancy, abundance, and species distribution models"
+      "description": "Hierarchical occupancy, abundance, and species distribution models, and integrated models that combine data streams"
     },
     {
       "name": "data-and-compute",
@@ -36,9 +36,14 @@
       "description": "Mammal taxonomy reconciliation, Earth Engine covariates, geocoding described locations, and NCSU Hazel HPC"
     },
     {
+      "name": "figures-and-reports",
+      "source": "./plugins/figures-and-reports",
+      "description": "Organism silhouettes on figures (PhyloPic) and traceable offline HTML dashboards for reporting analyses"
+    },
+    {
       "name": "kays-writing",
       "source": "./plugins/kays-writing",
-      "description": "Roland Kays's writing style (manuscripts, grants, popular) and how analyses are reported to him"
+      "description": "Roland Kays's writing style (manuscripts, grants, popular), how analyses are reported to him, and his slide decks and posters"
     },
     {
       "name": "kays-personal",

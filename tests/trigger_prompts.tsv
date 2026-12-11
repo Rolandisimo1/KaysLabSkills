@@ -13,3 +13,7 @@ geo	I have 300 museum specimen records with locality text like '5 mi NE of Boone
 cv	We have 2 million new camera trap images to label. Help me set up MegaDetector and a Label Studio review queue.
 overlap	Compare daily activity overlap between coyotes and deer at our sites; coyotes have 40 detections and deer 400.
 issf	Fit an integrated step-selection function on these caribou GPS collars in amt: generate random steps, annotate NDVI, fit with clogit, and tell me whether the movement parameters need updating.
+idsm	Our joint model combines camera-trap detections with iNaturalist records. Which parameter should I report as the trend, and how do I check whether the two streams agree?
+slides	Turn these occupancy results into a 12-minute conference talk for TWS.
+phylopic	Add animal silhouettes from PhyloPic next to each species on this bar chart of detection rates.
+dashboard	Build an offline HTML dashboard that reports these model results so every number traces back to its source table.
