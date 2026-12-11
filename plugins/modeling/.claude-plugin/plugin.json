@@ -1,6 +1,6 @@
 {
   "name": "modeling",
-  "description": "Hierarchical occupancy, abundance, and species distribution models",
+  "description": "Hierarchical occupancy, abundance, and species distribution models, and integrated models that combine data streams",
   "author": {
     "name": "Kays Lab"
   }

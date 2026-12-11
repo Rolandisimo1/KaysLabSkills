@@ -13,3 +13,7 @@ geo	data-and-compute:geocode-locations
 cv	computer-vision:wildlife-cv-pipeline
 overlap	camera-traps:camera-trap-activity-analysis
 issf	movement:step-selection-functions
+idsm	modeling:integrated-data-stream-models
+slides	kays-writing:kays-presentations
+phylopic	figures-and-reports:phylopic-silhouettes
+dashboard	figures-and-reports:science-data-dashboard
