@@ -1,15 +1,15 @@
 ---
 name: kays-analysis-report-standards
-description: "How Roland Kays wants analysis results explained back to him: every report, memo, methods write-up, results summary, or chat answer describing an analysis must be self-explanatory to a working ecologist who is not a statistician. Use whenever delivering results, writing a methods or results document, summarizing what an analysis found, or reporting numbers from a model fit, simulation, or method comparison. Covers defining invented and technical terms before use, giving every number its units and its practical meaning, explaining each method in full rather than naming it, showing a figure for every substantive claim, using field-standard names instead of internal shorthand, and a pre-delivery self-check. Complements kays-writing-style (voice rules, manuscript structure, .docx delivery)."
+description: "How Roland Kays wants analysis results explained back to him: every report, memo, methods write-up, results summary, or chat answer describing an analysis must be self-explanatory to a working ecologist who is not a statistician. Use whenever delivering results, writing a methods or results document, summarizing what an analysis found, or reporting numbers from a model fit, simulation, or method comparison. Covers defining invented and technical terms before use, giving every number its units and its practical meaning, explaining each method in full rather than naming it, showing a figure for every substantive claim, using field-standard names instead of internal shorthand, never building conclusions on unvalidated stand-in models, and a pre-delivery self-check. Complements kays-writing-style (voice rules, manuscript structure, .docx delivery)."
 metadata:
   authored_via: "claude-science"
   published_by: "agent"
-  published_at: "2026-09-30T18:07:03.724Z"
+  published_at: "2026-11-23T22:15:34.771Z"
   authored_by: "agent"
-  authored_at: "2026-09-12T21:36:32.691Z"
-  authoring_session: "e8ae01ce-d9c1-4c48-9d91-22908a03cf70"
+  authored_at: "2026-11-01T21:51:34.593Z"
+  authoring_session: "5bebf155-e1a6-492f-b546-4f2796286732"
   last_modified_by: "agent"
-  last_modified_at: "2026-09-30T18:07:03.721Z"
+  last_modified_at: "2026-11-23T22:15:34.744Z"
 ---
 
 # Explaining analysis results to Roland
@@ -24,7 +24,7 @@ a set of conclusions with the reasoning and the units stripped out. Assume the
 reader has not seen the analysis, cannot ask a follow-up question, and will not
 look up a term.
 
-## The eight rules
+## The ten rules
 
 **1. Define every term before its first use, and define the ones we invented
 most carefully of all.** A term coined during the project is unknown to
@@ -130,7 +130,24 @@ in the prose could undo that for a reader who looked at the picture and moved on
 Note the error was largest for the species whose mask mattered least, so a
 plausibility glance at any one panel would not have caught it.
 
-**8. A results figure or table shows the current design only.** Superseded
+**8. Text on figures, and above all on maps, must be readable at the size the
+figure is printed.** Roland has rejected maps whose labels, titles and legends
+were too small to read. Design for the figure as it will appear in a Word
+document or slide, not for a zoomed-in PNG:
+
+- Render at the final width (about 6.5 in for a full-width Word figure) and set
+  every font against that width: tick labels and legend entries at least 9 pt,
+  axis labels and panel titles at least 10-11 pt. Never shrink text to fit; cut
+  words, drop panels, or give the figure more height instead.
+- Maps: no more than two map panels per figure at full page width. Four small
+  world maps in a grid make every label unreadable. If a comparison needs more
+  panels, split it into separate figures or use a table.
+- Legends on maps sit below or beside the map at full font size, never as a
+  small inset.
+- Before delivering, view the saved PNG at the printed width and confirm every
+  label is legible. If it is not, the figure is not finished.
+
+**9. A results figure or table shows the current design only.** Superseded
 variants belong in the memo, never in a deliverable. When a design decision is
 settled, delete the comparison artifact rather than keeping it available.
 
@@ -157,6 +174,35 @@ changed. That is a methods argument for collaborators, not a result. Separate
 the two: the deliverable reports what was found, the memo records how the
 design got there.
 
+**10. Never build a conclusion on an unvalidated stand-in model.** When an
+analysis needs a quantity the project already estimates with its real model
+(a population trend, an abundance surface, an occupancy estimate), use the real
+model's output. If it is not available yet, the analysis waits for it, or the
+stand-in is validated first, before any result is computed from it:
+
+- Compare the stand-in with the real model on every species or unit where both
+  exist, and state a pass criterion before looking (for trends: Spearman >= 0.8
+  and median absolute difference <= 2 %/yr). A stand-in that fails is not used,
+  and nothing computed from it is reported, in a document or in chat.
+- A cheap model with no detection process, no spatial or site structure, or no
+  correction for which cameras ran where is not a population trend. It picks up
+  changes in the camera network, and its errors are large enough to reverse
+  conclusions.
+- When a plan needs such a quantity, the plan names its source. "Naive GLM now,
+  fleet trends later" is not an acceptable plan step.
+- A caveat does not rescue an unvalidated input. If the agent doing the work
+  notes that the stand-in disagrees with the real model, that stops the
+  analysis; it is not a limitation to list.
+
+The failure this rule exists to prevent (December 2026): an iNaturalist-versus-
+camera trend comparison used a detection-per-deployment GLM as the camera trend.
+It was never checked against the fleet occupancy model, and it was badly wrong
+(white-tailed deer -10.8 against the fleet's -0.9 %/yr, raccoon -4.8 against
++5.0). The report concluded that iNaturalist trends do not track camera trends
+(Spearman -0.17 to +0.13). Against the fleet's camera-only trends they do
+(Spearman 0.59, Pearson 0.70, 16 species). The agent's own limitations section
+had flagged the deer disagreement, and the result was reported anyway.
+
 ## Structure that works
 
 Lead with take-home points -- three to six numbered sentences, each one a
@@ -179,6 +225,8 @@ in jargon is a caveat that will be missed.
 
 Read the draft as if handed it cold, and fix any of these:
 
+- A result computed from a stand-in model that was not first checked against
+  the project's real model (rule 10).
 - A term used before it is defined, or never defined.
 - A number without units, scale, or a statement of what it implies.
 - A method named but not described.
@@ -193,6 +241,9 @@ Read the draft as if handed it cold, and fix any of these:
 - **A superseded design, variant, or methods comparison appearing in a results
   figure or table at all** -- including as a greyed or explicitly-labelled
   comparison series.
+- **Any figure text, especially map labels, titles and legends, too small to read
+  at the printed width (under 9 pt at about 6.5 in wide), or more than two map
+  panels side by side.**
 - Internal shorthand where a field-standard name exists.
 - A sentence you could not read aloud to a graduate student without stopping
   to explain a word.
