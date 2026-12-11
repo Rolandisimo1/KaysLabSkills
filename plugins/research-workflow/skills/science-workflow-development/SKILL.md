@@ -1,6 +1,15 @@
 ---
 name: science-workflow-development
 description: "Lab rules for developing research analysis code, including saving and pushing it: when to commit, when and where to push to GitHub, what never to commit (data, credentials), keeping the project focused on its main deliverable with side-quests bounded, and keeping every figure, table, and result in committed pipeline code that regenerates it. Use when saving code, committing, pushing to GitHub, or putting code online; starting, resuming, or planning an analysis project; deciding what to work on next; writing analysis code in R or Python; producing figures or results that will be regenerated; dispatching cluster jobs; or when a session drifts into QC, debugging, or method comparisons; or when editing, publishing, or adding a skill."
+metadata:
+  authored_via: "claude-science"
+  published_by: "agent"
+  published_at: "2026-11-01T21:51:39.103Z"
+  authored_by: "agent"
+  authored_at: "2026-11-01T21:51:39.088Z"
+  authoring_session: "5bebf155-e1a6-492f-b546-4f2796286732"
+  last_modified_by: "agent"
+  last_modified_at: "2026-11-01T21:51:39.092Z"
 ---
 
 # Science workflow development
@@ -135,6 +144,19 @@ the plugin.** Treat the repo as the canonical copy.
 So whenever you edit or publish a skill, make the same change in
 `plugins/<group>/skills/<skill-name>/` in the repo, in the same turn. Do not
 leave it for later: the edit is cheap now and invisible in a week.
+
+**Roland's local clone is `~/claude_code/lab-skills`.** A skill change proposed
+as a review card (propose_skills) changes only the account copy once he saves
+it; the clone is not touched. So in the same turn as any card, also write the
+updated `SKILL.md` into the clone at `plugins/<group>/skills/<skill-name>/`,
+keeping the clone's frontmatter layout and replacing only the description and
+body. Then tell Roland the files are changed in the clone and need a commit on
+a new branch and a pull request (GitHub Desktop is fine). Do not commit from a
+sandboxed shell that cannot delete files: git leaves `.lock` files behind there.
+
+At the start of any skill edit, compare the account copies with the clone
+(body and description; ignore the account's `metadata:` block) and sync any
+other drift in the same pass.
 
 **Staging is not enough: commit on a new branch, push, and open a pull
 request.** Do not commit skill edits straight to a local `main`, and do not
