@@ -1,6 +1,6 @@
 ---
 name: camera-trap-qc
-description: "Quality-control checks and analysis conventions for multi-project camera trap data (Wildlife Insights, eMammal, Snapshot USA, Candid Critters exports) before diel-activity, occupancy, or detection-rate modelling. Catches timezone storage inconsistencies and per-camera clock faults, malformed camera array definitions, repeated-site sample-size inflation, cross-project name-substring and spatial pre-block pooling errors, camera height and angle effects on which species are detected, project-level species misidentification (look-alike and out-of-range screens), sun-time effort bias, and shared-denominator artifacts in rate-vs-metric regressions. Requires timezonefinder for correct local-clock sunrise/sunset. Pairs with mdd-taxonomy for species-name resolution. Use when handed a deployments/sequences table, when combining camera trap projects, or when reviewing an activity-pattern analysis."
+description: "Quality-control checks and analysis conventions for multi-project camera trap data (Wildlife Insights, eMammal, Snapshot USA, Candid Critters exports) before diel-activity, occupancy, or detection-rate modelling. Catches timezone storage inconsistencies and camera clock offsets of any size (per camera, per array, or partway through a deployment), malformed camera array definitions, repeated-site sample-size inflation, cross-project name-substring and spatial pre-block pooling errors, camera height and angle effects on which species are detected, project-level species misidentification (look-alike and out-of-range screens), sun-time effort bias, and shared-denominator artifacts in rate-vs-metric regressions. Requires timezonefinder for correct local-clock sunrise/sunset. Pairs with mdd-taxonomy for species-name resolution. Use when handed a deployments/sequences table, when combining camera trap projects, or when reviewing an activity-pattern analysis."
 metadata:
   authored_via: "claude-science"
   published_by: "agent"
@@ -350,6 +350,22 @@ detections, capped at 200 per deployment per group**. The minimum is what limits
 coverage — 205,359 deployments never reach 20 and are reported `unscreened` — and
 the cap stops one 40,000-detection camera from dominating its own test.
 
+**Low minimums with four sentinel groups beat high minimums with two.** On a
+3,705-deployment continental survey (2025), the two-group test (20 detections of
+each) could test only 353 deployments, and it missed six cameras at one array that
+were 12 h off, because nocturnal sentinels were scarce there. Four groups counted
+as **detection-hours** (one record per group per camera and clock hour, which damps
+bursts), with a minimum of 5 detection-hours in all, made 2,701 testable:
+- diurnal sciurids: *Sciurus*, *Tamiasciurus*, *Tamias*, *Neotamias*, *Marmota*,
+  ground squirrels and prairie dogs (3.4% of detection-hours at night)
+- diurnal birds: class Aves without owls, nightjars or herons (7.8%)
+- people (9.0%)
+- nocturnal mammals plus owls: *Procyon*, *Didelphis*, skunks, *Glaucomys*,
+  *Peromyscus*, *Dipodomys*, *Neotoma*, *Rattus*, *Bassariscus*, *Dasypus* and
+  family-level cricetids (95.4%)
+
+Deployments below the minimum stay `unscreened` (929 on that survey).
+
 **Cameras genuinely on UTC cannot be tested, and must not be scored as passing.**
 The UTC test shifts each timestamp by the site's own offset from UTC and asks
 whether the day-night pattern improves. For a camera in Britain, Portugal, Iceland
@@ -405,6 +421,33 @@ offset search cannot identify individual cameras and why any such result needs a
 run on known-good units before it means anything. `best_offset()` in this skill is
 documented as diagnostic-only for exactly this reason.
 
+**What makes an offset search safe to act on.** On the 2025 survey an offset search
+did identify individual cameras, under five conditions; each one matters.
+1. Fit one offset to all sentinel groups at once, against group curves (in sun
+   time) built from unflagged deployments and rebuilt after a first pass, so a
+   diurnal and a nocturnal group must move together.
+2. Search the whole circle, −12 to +11.5 h in 0.5-h steps (recorded minus true
+   time), and act only on offsets of 3 h or more. Offsets of 1 to 2 h overlap
+   natural variation (see the daylight-saving paragraph above).
+3. Judge the log-likelihood gain against a parametric bootstrap that draws sun
+   times from the group curves on the deployment's own dates (400 replicates),
+   not against zero; flag at p ≤ 0.005.
+4. Require two groups to agree (each within 2 h of the joint offset) or a
+   log-likelihood ratio of at least 20.
+5. Run the same search on cameras you have no reason to doubt: their estimated
+   offsets came out within 0.5 h of zero.
+
+Result: 61 deployments off for their whole run and 15 for part of it. Only 22 of
+the 76 were near 12 h (AM and PM swapped); the rest were off by 3 to 10 h, so never
+assume a 12-h flip. Subtracting each estimated offset restored normal timing
+(sciurid detection-hours at night 64% to 2%, nocturnal mammals 31% to 97%), and all
+7 deployments that the two-group test had dropped were caught. Use the offsets to
+drop cameras from analysis and to tell the data provider what to fix, with the
+offset (recorded minus true), its interval, the affected dates and the evidence per
+group; one photo from the affected period still confirms each case before anyone
+rewrites timestamps. Code: `pipeline/00_clock_screen.py` in the Snapshot density
+project.
+
 Confirming evidence, in order of strength:
 1. **A human looks at the images.** A strictly diurnal species timestamped at
    night: is the frame dark or daylight? This is definitive.
@@ -429,7 +472,10 @@ Confirming evidence, in order of strength:
 or is corrected mid-deployment, so a whole-deployment verdict is wrong for most
 affected cameras — 14 of 29 in one dataset, 13 of 21 in another. Bin detections
 by day, mark days where diurnal species exceed 50% nocturnal, and group
-consecutive runs.
+consecutive runs. With the joint offset likelihood above, a changepoint scan (best
+single split, at least 10 detection-hours on each side, a gain of 10 in
+log-likelihood, offsets 3 h or more apart) found 15 part-deployment shifts on the
+2025 survey, several on dates that fit a service visit.
 
 **Set `min_per_day` to at least 3.** With `min_per_day=1` a single night-stamped
 detection makes that whole day "100% nocturnal", so the screen flags a large share
@@ -448,6 +494,12 @@ deployment it fell. That nearly cleared a genuinely broken camera.
 side by side: 4 of 11 at one site, 4 of 8 at another, 2 of 24 at a third, with
 different best-fitting offsets per camera within one site. No site- or
 subproject-level fix applies, and averaging a site hides them.
+
+Check for whole arrays as well. On the 2025 survey five arrays had nearly every
+testable camera off by the same amount: one at +5 h, exactly UTC for its time zone,
+and four at +6 to +8.5 h, matching no zone. Rule used there: if at least 75% of an
+array's testable cameras share an offset of 3 h or more (within 2 h of their circular
+mean), treat its untestable cameras as shifted too.
 
 **When a camera is confirmed bad, prefer dropping it to shifting it** unless the
 mechanism is understood and fixable at source. In the reference dataset dropping
