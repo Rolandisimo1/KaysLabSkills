@@ -1,6 +1,6 @@
 ---
 name: kays-analysis-report-standards
-description: "How Roland Kays wants analysis results explained back to him: every report, memo, methods write-up, results summary, or chat answer describing an analysis must be self-explanatory to a working ecologist who is not a statistician. Use whenever delivering results, writing a methods or results document, summarizing what an analysis found, or reporting numbers from a model fit, simulation, or method comparison. Covers defining invented and technical terms before use, giving every number its units and its practical meaning, explaining each method in full rather than naming it, showing a figure for every substantive claim, using field-standard names instead of internal shorthand, and a pre-delivery self-check. Complements kays-writing-style (voice rules, manuscript structure, .docx delivery)."
+description: "How Roland Kays wants analysis results explained back to him: every report, memo, methods write-up, results summary, or chat answer describing an analysis must be self-explanatory to a working ecologist who is not a statistician. Use whenever delivering results, writing a methods or results document, summarizing what an analysis found, or reporting numbers from a model fit, simulation, or method comparison. Covers defining invented and technical terms before use, giving every number its units and its practical meaning, explaining each method in full rather than naming it, showing a figure for every substantive claim, numbering every table and figure and giving each a take-home title, using field-standard names instead of internal shorthand, and a pre-delivery self-check. Complements kays-writing-style (voice rules, manuscript structure, .docx delivery)."
 metadata:
   authored_via: "claude-science"
   published_by: "agent"
@@ -24,7 +24,7 @@ a set of conclusions with the reasoning and the units stripped out. Assume the
 reader has not seen the analysis, cannot ask a follow-up question, and will not
 look up a term.
 
-## The eight rules
+## The nine rules
 
 **1. Define every term before its first use, and define the ones we invented
 most carefully of all.** A term coined during the project is unknown to
@@ -157,6 +157,35 @@ changed. That is a methods argument for collaborators, not a result. Separate
 the two: the deliverable reports what was found, the memo records how the
 design got there.
 
+**9. Every table and every figure has a number and a title that states its
+take-home.** Tables are held to the same standard as figures, because they are
+skimmed, pasted into slides and forwarded in the same way. The label goes above
+the table, in this order:
+
+- **A number**, in one sequence for tables (Table 1, Table 2, ...) and a
+  separate one for figures, in order of appearance. The text refers to each by
+  its number, so a reader can ask about "Table 3" and everyone looks at the
+  same thing.
+- **A title that states the finding**, with the number that proves it when
+  there is one. "Table 3. Detection changes clearly with season for 10 of 12
+  species" passes. "Table 3. Seasonal detection" and "Season matters:" fail.
+- **A line saying what the cells are**: the quantity, its units, the
+  conditions it was computed under, and what bold, shading or brackets mean.
+
+On a figure, the take-home title goes in the image itself as well as in the
+document caption, since the image travels without its caption (rule 7). Rules 7
+and 8 apply to tables too: the title describes what was run, its number comes
+from the same output as the cells, and only the current design appears.
+
+A title must claim no more than its cells support. If the intervals span zero,
+the title says "may" or "not clear". When the numbers change, reread every
+title along with them.
+
+The failure this rule exists to prevent: a report went to Roland with a table
+of seasonal effects that had no number or title, introduced only by "Season
+matters", and with figure captions that described the plot and never said what
+it showed.
+
 ## Structure that works
 
 Lead with take-home points -- three to six numbered sentences, each one a
@@ -167,7 +196,8 @@ terms. Put a short glossary at the front or the back of anything with more than
 about five technical terms.
 
 Prefer a table to a paragraph whenever more than three numbers are being
-compared, and give the table a column saying what the number means.
+compared, and give the table a column saying what the number means. Number and
+title it as rule 9 says.
 
 ## Limitations belong in the open
 
@@ -183,6 +213,11 @@ Read the draft as if handed it cold, and fix any of these:
 - A number without units, scale, or a statement of what it implies.
 - A method named but not described.
 - A claim with no figure, where a figure was possible.
+- **A table or figure with no number, or whose title names a topic and does not
+  state the take-home.** Check every table, including small ones and those in
+  the methods and appendices.
+- **A table with no line saying what its cells are**, or a title that claims
+  more than its intervals support.
 - **A figure whose title describes an intended method rather than the run that
   produced it**, or whose title lacks the number that proves what was used.
 - **A figure number that was not recomputed from the artifact the prose cites**
