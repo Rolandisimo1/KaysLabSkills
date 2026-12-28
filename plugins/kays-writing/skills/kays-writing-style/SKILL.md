@@ -44,6 +44,42 @@ writing only; this file notes the known exceptions.
 8. **Spelling and conventions.** American spelling unless the target journal
    requires British. Match the journal's citation and abstract format.
 
+## Claim discipline and sequencing
+
+All five of these were violated in a single introduction draft (December
+2026); scan every draft for all five.
+
+9. **Verify gap and novelty claims; no unchecked absolutes.** "No trend has
+   ever been estimated," "the first," "never" are falsified by one
+   counter-example (state agencies do estimate mammal population trends from
+   harvest data and direct surveys). Scope the claim to what was actually
+   checked ("no continental, multi-species assessment from direct
+   observation") and verify it against the team's own knowledge and the
+   project documents before it enters a draft.
+10. **Statements about this project's own data and methods must match the
+    project documents.** Do not import generic framing ("protocols and
+    placements differ") when part of the data is standardized (Snapshot USA)
+    and the documents say so. Check the project record before characterizing
+    the project.
+11. **Define before use.** Introduce every entity and technical term before
+    its first definite reference. "The archive," "the network," or "a
+    detection-rate index" cannot appear until the text has established what
+    archive, which network, and that detection rates are the method under
+    discussion. On the read-through, confirm every "the X" has an antecedent.
+12. **One paragraph, one argument.** Every sentence advances its paragraph's
+    topic sentence. A sentence that supports the opposing reading (praising
+    single-stream trend models inside a paragraph arguing that adding a
+    second stream needs restraint) is cut, moved, or turned into the open
+    question the paragraph poses.
+13. **Replace metaphor with mechanism.** "Support the model without steering
+    it" states nothing checkable; write the mechanism: "the trend is
+    estimated from the camera data alone; opportunistic records inform the
+    abundance surface."
+14. **In manuscripts, the study enters once, at "Here we."** No "our model,"
+    "we built," or design description before that transition. The paragraphs
+    before it state requirements and open questions in general terms; the
+    "Here we" paragraph answers them.
+
 ## The hedged-negation / abstraction-as-agent voice
 
 A recurring failure mode that reads as machine-written even when it passes
@@ -68,6 +104,9 @@ interpretation, weight).
 - Prefer: "Future surveys now have this baseline to compare against."
 - Avoid: "[Effects] are the ones that carry real interpretive weight."
 - Prefer: name what the effects show or why they matter more than the others.
+- Avoid: "the quantity that policy frameworks ask monitoring to deliver."
+- Prefer: "policy frameworks name species abundance as a quantity for
+  monitoring programs to measure."
 
 **3. The "reading rather than merely X" scaffold.**
 - Avoid: "...has a biological reading rather than a merely technical one."
@@ -125,3 +164,12 @@ hyperlinks, and checks on the output file.
 - Limitations are one plain sentence each.
 - No em dashes (popular register: spaced hyphens allowed).
 - Length matches the request.
+- Every gap or novelty claim is scoped and verified; no unchecked "first,"
+  "never," or "ever."
+- Statements about the project's own data and methods match the project
+  documents.
+- Every definite reference and technical term is introduced before first use.
+- No sentence argues against its own paragraph's point; no metaphor stands in
+  for a mechanism.
+- Manuscripts: nothing about the study or its model appears before the "Here
+  we" transition.
