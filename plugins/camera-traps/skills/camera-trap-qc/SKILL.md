@@ -1,6 +1,6 @@
 ---
 name: camera-trap-qc
-description: "Quality-control checks and analysis conventions for multi-project camera trap data (Wildlife Insights, eMammal, Snapshot USA, Candid Critters exports) before diel-activity, occupancy, or detection-rate modelling. Catches timezone storage inconsistencies and per-camera clock faults, malformed camera array definitions, repeated-site sample-size inflation, cross-project name-substring and spatial pre-block pooling errors, camera height and angle effects on which species are detected, project-level species misidentification (look-alike and out-of-range screens), sun-time effort bias, and shared-denominator artifacts in rate-vs-metric regressions. Requires timezonefinder for correct local-clock sunrise/sunset. Pairs with mdd-taxonomy for species-name resolution. Use when handed a deployments/sequences table, when combining camera trap projects, or when reviewing an activity-pattern analysis."
+description: "Quality-control checks and analysis conventions for multi-project camera trap data (Wildlife Insights, eMammal, Snapshot USA, Candid Critters exports) before diel-activity, occupancy, or detection-rate modelling. Catches timezone storage inconsistencies and per-camera clock faults, deployment dates that disagree with the date typed into the deployment name (camera clock resets, mistyped years), malformed camera array definitions, repeated-site sample-size inflation, cross-project name-substring and spatial pre-block pooling errors, camera height and angle effects on which species are detected, project-level species misidentification (look-alike and out-of-range screens), sun-time effort bias, and shared-denominator artifacts in rate-vs-metric regressions. Requires timezonefinder for correct local-clock sunrise/sunset. Pairs with mdd-taxonomy for species-name resolution. Use when handed a deployments/sequences table, when combining camera trap projects, or when reviewing an activity-pattern analysis."
 metadata:
   authored_via: "claude-science"
   published_by: "agent"
@@ -415,7 +415,8 @@ Confirming evidence, in order of strength:
 3. **The reset signature.** Malfunctioning cameras often start at midnight on
    1 January. Its ABSENCE is weak evidence of health (it was absent from 26,763
    of 26,778 deployments in the reference data, and from all 29 candidates), but
-   its presence is strong evidence of a fault.
+   its presence is strong evidence of a fault. Section 2d gives the full screen,
+   which pairs it with the date typed into the deployment name.
 4. **Timestamps outside the recorded deployment window.**
 5. Species-ordering inversion — a diurnal sentinel more nocturnal than a
    nocturnal one — is a useful screen (2.7% of clean cameras vs 11.5% of suspect
@@ -504,6 +505,62 @@ script on the same data. Add the primary key as a tiebreaker
 (`ORDER BY start, deployment_id`). This was caught only because a figure
 regenerated from the saved pipeline disagreed with the text written from an
 earlier run by 40 pairs.
+
+### 2d. Check each deployment's dates against the date in its name
+
+Field crews often type a date into the deployment or site name
+("Clifton268 08/19/2026", "CO_Desert_Ghilia 09/02/2026", "_26_" in a Snapshot USA
+site code). That name is an independent record of when the camera went out. The
+metadata start date is not: it can come from a camera clock that reset to its
+factory default, or from a year mistyped at upload. **Always use the metadata
+dates in the analysis, and use the name only to catch errors in them.** The year
+enters a trend model directly, so a misdated deployment acts on the estimate.
+
+**Screen both signs together; the 1-January rule alone misses most resets.** A
+reset camera starts at midnight on 1 January, but one that ran five weeks has
+detections into February, so "every detection in early January" clears it. On
+the v4b pool (72,603 deployments) 115 deployments in 2016–2025 started on
+1 January between 00:00 and 00:09, and 703 had a date in their name whose year
+disagreed with the start year. A start a few seconds after midnight is the reset
+signature; exactly 00:00:00 (78 of the 115) often only means no time was entered.
+
+**Classify each disagreement by evidence outside the deployment:**
+
+- **Likely clock reset: drop.** Start on 1 January just after midnight, a name
+  giving another year, or a project that only runs in other seasons (Snapshot USA
+  runs August–November). Example: a Snapshot USA 2026 camera named "…08/15/2026"
+  whose metadata ran 1 January–10 February 2022.
+- **Mistyped year: correct it, but only when the evidence agrees.** The month and
+  day in the name match the start date and only the year differs, AND the
+  project's other deployments, the camera's run of consecutive deployments at the
+  same station, or the subproject's year confirm the name. Of 65 candidates in
+  v4b, 30 met this test.
+- **Mistyped name: keep the metadata year.** In the other 35, the evidence said
+  the name was wrong: in Snapshot USA 2023 and 2024 every other deployment in the
+  project shared the table's year.
+- **Unresolvable: drop.** Losing a few hundred of 50,000 deployments costs almost
+  nothing; checking each one by hand costs hours, for an answer close to a coin
+  flip. v4b dropped 84 likely resets and 112 unresolved cases.
+
+**A corrected year must move the detections too.** Detections are joined to
+deployments by date, so re-dating the deployment alone silently drops its
+detections from the detection history. Apply the corrections in ONE committed
+script that rewrites both the deployment table and the sequence file (never the
+raw files), and have it stop the build unless every kept deployment keeps the
+same number of sequences of each species and every dropped deployment is gone.
+Make every bundle or detection-history build call it. In v4b the step dropped
+197 deployments, re-dated 30, and moved 2,039 of 6.98 M sequences.
+
+**Measure the effect before refitting anything.** Refit camera-only trends for
+every species with the original and cleaned data, same starting values. In v4b
+none of 39 converged species-windows changed direction or resolution; the median
+change was 0.2 %/yr and the largest 2.9 %/yr (puma, 2016–20), so the existing
+NIMBLE fits stood and the cleaned data went into future builds only.
+
+Keep the list of flagged deployments out of git: it holds deployment IDs.
+
+Code: `raw_cam_data_v4/clock_qc/` and `apply_clock_qc.py` in the trend-mapping
+project.
 
 ### 3. Repeated deployments at one station — three cases, three fixes
 The same coordinates recur in the deployment table for several different reasons,
