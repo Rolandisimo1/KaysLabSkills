@@ -173,3 +173,34 @@ def cap_sentinel(series, sentinel=50000):
     s = pd.to_numeric(series, errors="coerce")
     cap = float(s[s < sentinel].max())
     return s.clip(upper=cap), (s >= sentinel).astype(int)
+
+
+# ------------------------- Does the layer fit? -----------------------------
+def compare_layers(pairs, present=0.10, absent=0.02):
+    """Compare cover fractions (0 to 1) from a layer under test with an
+    independent, finer reference at the same sites.
+
+    pairs: {name: (test_values, reference_values)}, equal-length sequences.
+    pct_missed: of sites where the reference is >= `present`, the percent where
+      the test layer is < `absent`. pct_false: the reverse.
+    Returns a DataFrame, lowest correlation first. The reference must be a
+    different product, not a second extraction of the same one."""
+    import numpy as np, pandas as pd
+    rows = []
+    for name, (test, ref) in pairs.items():
+        t, r = np.asarray(test, float), np.asarray(ref, float)
+        if t.shape != r.shape:
+            raise ValueError("%s: %s test values, %s reference values" % (name, t.shape, r.shape))
+        ok = np.isfinite(t) & np.isfinite(r)
+        t, r = t[ok], r[ok]
+        if len(t) == 0:
+            raise ValueError("%s: no site has both values" % name)
+        if min(t.min(), r.min()) < 0 or max(t.max(), r.max()) > 1.0001:
+            raise ValueError("%s: values outside 0 to 1 (percent, or an unmasked no-data code?)" % name)
+        has_r, has_t = r >= present, t >= present
+        share = lambda hit, base: 100 * (hit & base).sum() / base.sum() if base.sum() else np.nan
+        corr = np.corrcoef(t, r)[0, 1] if t.std() > 0 and r.std() > 0 else np.nan
+        rows.append(dict(layer=name, n=len(t), r=corr, mean_test=t.mean(), mean_ref=r.mean(),
+                         pct_ref_present=100 * has_r.mean(), pct_missed=share(t < absent, has_r),
+                         pct_false=share(r < absent, has_t)))
+    return pd.DataFrame(rows).set_index("layer").sort_values("r").round(3)

@@ -1,6 +1,6 @@
 ---
 name: earth-engine
-description: "Extract raster values from Google Earth Engine at point locations: point sampling, buffer statistics, categorical land-cover composition, and distance to the nearest feature, for adding remote-sensing covariates (land cover, climate, terrain, NDVI, human footprint, MapBiomas) to occupancy, SDM, or other spatial models. Covers service-account authentication for headless or sandbox use, checking that assets exist, and choosing buffer radii from point spacing. Use when a model needs environmental covariates at camera, GPS, or survey locations, or when an Earth Engine script fails to authenticate or returns empty values."
+description: "Choose, check and extract Google Earth Engine rasters (or any raster covariate) for ecological models: which land-cover, forest, wetland, cropland, climate, terrain or human-footprint product to use, whether it measures what the model needs at the camera or GPS sites, point sampling, buffer statistics, land-cover composition, distance to the nearest feature, and building covariate grids. Covers comparing a coarse layer (MODIS, 500 m) with a 30 m one, service-account authentication, asset checks, and buffer radii. Use when a model needs environmental covariates at camera, GPS, or survey locations; when choosing or building a forest, wetland, land-cover or canopy layer; when a covariate map looks wrong or disagrees with field habitat records; or when an Earth Engine script fails to authenticate or returns empty values."
 ---
 
 # Google Earth Engine point extraction
@@ -12,12 +12,96 @@ cover, NDVI/EVI, climate, terrain, human-footprint, or any EE asset.
 
 Ships helpers in `kernel.py` (auto-loaded): `gee_init`, `check_asset`,
 `point_spacing`, `extract`, `histogram_to_pct`, `distance_to_mask`,
-`cap_sentinel`. Bundled reference constants for the MapBiomas Brazil worked
+`cap_sentinel`, `compare_layers`. Bundled reference constants for the MapBiomas Brazil worked
 example: `MAPBIOMAS_ASSETS`, `MAPBIOMAS_LEGEND`, `MAPBIOMAS_ECO_GROUPS`,
 `MAPBIOMAS_NATIVE_CODES`.
 
 Run in a Python env with `earthengine-api`, `pandas`, `pyproj` (the `geo` env
 has these). Helpers defer `import ee` so the skill loads before EE is installed.
+
+## Do not use MODIS land cover
+
+**Lab rule (Roland Kays, 31 December 2026): never use MODIS land cover
+(MCD12Q1, any class scheme) as a covariate, in any region or grid size.** Finer
+products exist for every use; pick one from the table below. If existing code or
+a covariate file uses it, say so and propose the replacement before fitting
+anything. The rule covers the land-cover product only. Other MODIS products
+(NDVI, snow, temperature) are judged by the five steps below.
+
+### What to use instead
+
+| Need | Source | Watch for |
+|---|---|---|
+| Lower 48 land cover, one year or a yearly series | Annual NLCD, 30 m | Wetland is woody (90) + herbaceous (95); farmland is crops (82) + pasture/hay (81) |
+| Lower 48 tree cover | USFS / NLCD Tree Canopy Cover, 30 m, percent | Values over 100 are codes (254 non-processing area, 255 no data). Mask them before averaging or coasts and borders fill with false canopy |
+| Brazil land cover | MapBiomas, 30 m or 10 m | Constants in `kernel.py` |
+| Global land cover, one map | ESA WorldCover, 10 m | 2020 and 2021 only, made with different versions, so do not difference them |
+| Global land cover, repeated | Dynamic World, 10 m, from mid 2015 | One classification per satellite image; build a seasonal or yearly composite first |
+| Global canopy height | GLAD (Potapov et al. 2021), 30 m | Height, not cover |
+
+Confirm any Earth Engine asset ID with `check_asset`; versions change. NLCD and
+canopy cover can also be downloaded whole from mrlc.gov and data.fs.usda.gov,
+which avoids Earth Engine quotas for continental grids.
+
+## Before extracting: does the layer measure what you mean?
+
+A layer can load cleanly, pass every range check, and still not hold what its
+name says. Do these five steps for every categorical layer, and whenever a
+fraction is computed from one.
+
+**The failure this prevents.** A continental camera-trap model used cover
+fractions from MODIS MCD12Q1 (500 m) for forest, cropland and wetland. The
+raster had been validated, but against a second extraction of the same MODIS
+product, which tests the code and says nothing about the layer. The gap came to
+light only when a histogram showed little forest at sites whose field crews had
+recorded forest. At 33,097 cameras, compared with 30 m maps:
+
+| Layer (5 km cells) | Correlation with 30 m map | Sites with 10% or more of the class where MODIS shows under 2% |
+|---|---|---|
+| Wetland | 0.27 | 84% |
+| Agriculture | 0.77 | 46% |
+| Mixed forest | 0.40 | 40% |
+| Evergreen forest | 0.62 | 37% |
+| Deciduous forest | 0.86 | 23% |
+
+1. **Read the class definition and write it beside the covariate name.** MODIS
+   IGBP gives each 500 m pixel one class and calls it forest only above 60%
+   canopy, so open woodland, dry conifer forest and woodlots become savanna,
+   grassland or cropland. Averaging such pixels to a coarser cell gives "share
+   of pixels that are dense forest", which is a different quantity from canopy
+   cover. Name it for what it is (`dense_forest_modis`, not `forest`).
+2. **Match the pixel to the patch.** Small or linear habitats (wetland, riparian
+   strips, woodlots, pasture) vanish when a pixel holds one class and is larger
+   than the patch. Default to a 30 m or finer source for them, even if the model
+   cell is 5 km. The fraction is computed from the fine pixels.
+3. **Compare with an independent product at your own sites**, using
+   `compare_layers` below. A second extraction of the same product does not
+   count. Look hard at any class with r under 0.8 or a miss rate over 20%, and
+   say what the disagreement is. These cutoffs are working values.
+4. **Compare with field records where they exist** (habitat recorded at the
+   camera, plot data). Field crews describe the immediate surroundings and a
+   cell describes kilometres, so expect some mismatch and look for a pattern.
+5. **Look at it**: a histogram of the values at the sites and one map, read by
+   someone who knows the places. That is how this one was caught.
+
+```python
+compare_layers({"wetland": (modis_wetland, nlcd_wetland), "ag": (modis_ag, nlcd_ag)})
+# one row per layer: n, r, mean_test, mean_ref, pct_ref_present, pct_missed, pct_false
+```
+
+### When a layer is replaced
+
+- Recheck **every** layer from the same product. In the case above the question
+  was about forest, and wetland turned out worse.
+- Find the tables that stored the old values (per-site covariate CSVs, model
+  bundles, simulation inputs). Pointing the code at a new raster does not change
+  them.
+- Recompute scaling constants and collinearity, and give the new file a new name.
+- Refit a few species first and report which effects change sign. In the case
+  above trends barely moved while several habitat effects reversed.
+- Test the form of sparse layers (percent, square root, yes/no at several
+  cutoffs) and do not pick one cutoff without the others beside it. There,
+  square-root wetland beat yes/no at all of 5, 10, 20, 30 and 50% overall.
 
 ## 1. Authentication (service account, headless)
 
@@ -40,9 +124,10 @@ info = gee_init("keys/<project>-xxxx.json")   # reads client_email + project fro
 print(info)   # {'service_account': ..., 'project': ..., 'check': 2}
 ```
 
-## 2. Verify the asset and band before trusting it
+## 2. Verify the asset and band exist
 
-Collection/version names drift; confirm the asset and the band you want exist:
+This confirms the ID only. Whether the layer suits the question is the section
+above. Collection/version names drift; confirm the asset and the band you want exist:
 
 ```python
 check_asset("projects/mapbiomas-public/assets/brazil/lulc/collection10/mapbiomas_brazil_collection10_coverage_v2",
