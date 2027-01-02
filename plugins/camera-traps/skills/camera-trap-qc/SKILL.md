@@ -1,6 +1,6 @@
 ---
 name: camera-trap-qc
-description: "Quality-control checks and analysis conventions for multi-project camera trap data (Wildlife Insights, eMammal, Snapshot USA, Candid Critters exports) before diel-activity, occupancy, or detection-rate modelling. Catches timezone storage inconsistencies and per-camera clock faults, deployment dates that disagree with the date typed into the deployment name (camera clock resets, mistyped years), malformed camera array definitions, repeated-site sample-size inflation, cross-project name-substring and spatial pre-block pooling errors, camera height and angle effects on which species are detected, project-level species misidentification (look-alike and out-of-range screens), sun-time effort bias, and shared-denominator artifacts in rate-vs-metric regressions. Requires timezonefinder for correct local-clock sunrise/sunset. Pairs with mdd-taxonomy for species-name resolution. Use when handed a deployments/sequences table, when combining camera trap projects, or when reviewing an activity-pattern analysis."
+description: "Quality-control checks and analysis conventions for multi-project camera trap data (Wildlife Insights, eMammal, Snapshot USA, Candid Critters exports) before diel-activity, occupancy, or detection-rate modelling. Catches timezone storage inconsistencies and per-camera clock faults, deployment dates that disagree with the date typed into the deployment name (camera clock resets, mistyped years), malformed camera array definitions, repeated-site sample-size inflation, cross-project name-substring and spatial pre-block pooling errors, camera height and angle effects on which species are detected, project-level species misidentification (look-alike and out-of-range screens), sun-time effort bias, and shared-denominator artifacts in rate-vs-metric regressions. unrecorded bait (name screen), outlier projects, Pairs with mdd-taxonomy for species-name resolution. Use when handed a deployments/sequences table, when combining camera trap projects, or when reviewing an activity-pattern analysis."
 metadata:
   authored_via: "claude-science"
   published_by: "agent"
@@ -889,6 +889,28 @@ a level: their dummies are perfectly separated and have no finite coefficient.
 Chest-height cameras recorded 0.71x the free-ranging cat rate of knee-height ones
 and 1.02x the dog rate. A cross-country cat comparison that ignores height
 compares survey designs.
+
+## Bait and outlier projects: screen names, diagnose projects
+
+Baited deployments are excluded, and the deployment bait field does not find
+them: in one export it read "None" for every deployment, including 108 named
+"Baited" and "scent". Every build runs a name screen (bait, baited, lure,
+scent, carcass, feeder, feeding, cat food, in deployment or project names) and
+stops until each flag has a logged decision. Run it before fitting: four
+baited deployments found after launch cost 77 running chains. A project-level
+bait answer that disagrees with its deployments (48 projects, 3,277
+deployments in the reference data) is checked in the project diagnostic, not
+dropped on sight.
+
+Projects are made comparable with known detection covariates and cleaning, not
+a blanket project random effect. Fit a project term only as a diagnostic, flag
+projects beyond 2.5 SD (especially in the same direction for three or more
+species), check their metadata, and let the analysis owner decide removals.
+Snapshot USA gets a new project ID each year; link repeat arrays before
+counting projects or fitting project terms.
+
+Read `references/bait-projects-taxonomy.md` for the full screen, the outlier
+checklist, taxonomy splits in trend inputs, and species inclusion rules.
 
 ## Reporting
 State per-project timezone verdicts, array-definition rules with the resulting
