@@ -8,8 +8,9 @@ pool many projects. Embargo screening is not covered here.
 ## 1. Bait: the deployment bait field is not enough
 
 Baited deployments are excluded (Roland Kays, standing rule). The deployment
-bait field alone does not find them. In the reference export it read "None" for
-every deployment, including 108 deployments in one project named "Baited" and
+bait field alone does not find them. It is blank (unrecorded) for most
+deployments: 125,612 of 155,791 US deployments in the reference export. Blank
+means unknown, never "no bait". It was blank for 108 deployments in one project named "Baited" and
 "scent", 13 cameras at backyard bird feeders, one camera on a carcass and one
 cat-food bait trial.
 
@@ -26,6 +27,24 @@ deployments in 2025 (three in a project named "Baited Camera Array", one named
 **Run the screen before fitting.** Removing four deployments after the fact
 meant cancelling 77 running chains. Each input should match the cleaned data
 exactly, or the published code will not reproduce the published fits.
+
+**When a station is recorded as baited in one year, test its other years
+with bait-responsive species.** Black bear (and raccoon where common) respond
+to bait; use detection rate per 100 camera-days and visit duration, year by
+year, against the same project's unbaited cameras and other projects in the
+same cells. Do not use the target species. In the Klamath Carnivore Community
+Project, bait ("Meat") was recorded only in 2025, at the long-term stations
+surveyed since 2019. Bear ran 12.5 events per 100 camera-days in 2025 against
+3.2 to 9.9 in 2019-2024 (the project's unbaited fuels cameras: 7.7), was
+detected at 84% of deployments against 49 to 64%, and stayed longer (90th
+percentile visit 163 s against 59 to 112 s). The earlier years look unbaited
+and were kept. Fisher, the target, was detected at 22 to 36% of deployments
+in every year with no jump in 2025: its high rate reflects where the stations
+were placed, and it says nothing about bait.
+
+**A neighbor-rate check finds projects to inspect; it cannot tell bait from
+placement.** The Klamath stations ran about 10 times the fisher rate of other
+projects' cameras in the same 100 km cells, in baited and unbaited years alike.
 
 **Project-level answers can disagree with deployment-level answers.** In the
 reference data, 48 projects (3,277 deployments) said bait was used in some or
@@ -69,6 +88,18 @@ blanket project random effect in the final model is not the approach.
   recorded for 41% of deployments and model for 35%, too incomplete to use.
   Project design (random, systematic, targeted, convenience) was recorded for
   82% and is worth testing as a detection covariate.
+
+### Cameras aimed at something other than mammal habitat: remove
+
+Remove projects whose cameras target a feature unrelated to sampling mammals:
+solar arrays, fish-farm ponds and bird deterrents, tortoise burrows, nests,
+bird feeders, hives (Roland Kays, 2027-01-02). What a camera is aimed at is
+not a detection covariate, so the model cannot adjust for it, and these
+projects were unusually low for several species at once in the project
+diagnostic (fish-farm deterrents low for four species, solar arrays for
+three). Find them by project purpose and names (solar, aquaculture, fish farm,
+pond, deterrent, burrow, nest, feeder, hive), review each, and log the
+decision. Ordinary surveys in poor habitat stay.
 
 ## 4. Taxonomy decisions that changed inputs
 
