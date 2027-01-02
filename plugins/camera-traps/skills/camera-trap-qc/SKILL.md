@@ -893,8 +893,10 @@ compares survey designs.
 ## Bait and outlier projects: screen names, diagnose projects
 
 Baited deployments are excluded, and the deployment bait field does not find
-them: in one export it read "None" for every deployment, including 108 named
-"Baited" and "scent". Every build runs a name screen (bait, baited, lure,
+them: it is blank (unknown, not "no bait") for most deployments, including 108
+named "Baited" and "scent". When a station is recorded as baited in one year,
+test its other years with bait-responsive species (bear, raccoon), not the
+target species. Every build runs a name screen (bait, baited, lure,
 scent, carcass, feeder, feeding, cat food, in deployment or project names) and
 stops until each flag has a logged decision. Run it before fitting: four
 baited deployments found after launch cost 77 running chains. A project-level
@@ -908,6 +910,11 @@ projects beyond 2.5 SD (especially in the same direction for three or more
 species), check their metadata, and let the analysis owner decide removals.
 Snapshot USA gets a new project ID each year; link repeat arrays before
 counting projects or fitting project terms.
+
+Projects whose cameras are aimed at something other than mammal habitat
+(solar arrays, fish-farm ponds and deterrents, tortoise burrows, nests,
+feeders) are removed: placement target is not a covariate the model can
+adjust for.
 
 Read `references/bait-projects-taxonomy.md` for the full screen, the outlier
 checklist, taxonomy splits in trend inputs, and species inclusion rules.
