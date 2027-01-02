@@ -92,14 +92,34 @@ blanket project random effect in the final model is not the approach.
 ### Cameras aimed at something other than mammal habitat: remove
 
 Remove projects whose cameras target a feature unrelated to sampling mammals:
-solar arrays, fish-farm ponds and bird deterrents, tortoise burrows, nests,
-bird feeders, hives (Roland Kays, 2027-01-02). What a camera is aimed at is
+solar arrays, fish-farm ponds and bird deterrents, tortoise burrows, turkey
+nests, bird feeders, hives (Roland Kays, 2027-01-02). Cameras placed where
+animals are drawn or funnelled are excluded the same way as bait: novel
+objects, compost piles and chicken coops (attractants), highway crossing
+structures, and water targets (ponds, water sources, otter latrines, duck
+streams, waterfowl wetlands). In dry country a water source works like bait.
+Cameras named "test" go too. What a camera is aimed at is
 not a detection covariate, so the model cannot adjust for it, and these
 projects were unusually low for several species at once in the project
 diagnostic (fish-farm deterrents low for four species, solar arrays for
 three). Find them by project purpose and names (solar, aquaculture, fish farm,
-pond, deterrent, burrow, nest, feeder, hive), review each, and log the
-decision. Ordinary surveys in poor habitat stay.
+pond, water, wetland, otter, duck, crossing, overpass, novel object, compost,
+coop, deterrent, burrow, nest, feeder, hive, test), review each, and log the
+decision. In the reference build this removed about 1,000 deployments. Ordinary surveys in poor habitat stay.
+
+### Projects that identified only some taxa: remove
+
+A project that labels only its target species turns every other species'
+detection into a false absence. Flag projects whose species list is far
+shorter than same-cell neighbors' or where a common species is missing
+against the neighbor expectation (one project identified only cats and
+weasels, with no deer where 9 deployments were expected; another had 412
+records left as "Rodent" and no gray squirrels). Review, then remove.
+
+### Baited-year test uses a species other than the one being modelled
+
+Bear flags bait for every species except bear, whose own input is checked
+with raccoon, so the test never decides a species' data from that species.
 
 ## 4. Taxonomy decisions that changed inputs
 

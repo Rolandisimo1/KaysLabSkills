@@ -913,8 +913,10 @@ counting projects or fitting project terms.
 
 Projects whose cameras are aimed at something other than mammal habitat
 (solar arrays, fish-farm ponds and deterrents, tortoise burrows, nests,
-feeders) are removed: placement target is not a covariate the model can
-adjust for.
+feeders), or at places that draw or funnel animals (novel objects, compost,
+coops, crossing structures, water sources), are removed: placement target is
+not a covariate the model can adjust for. So are projects that identified
+only some taxa, which create false absences.
 
 Read `references/bait-projects-taxonomy.md` for the full screen, the outlier
 checklist, taxonomy splits in trend inputs, and species inclusion rules.
