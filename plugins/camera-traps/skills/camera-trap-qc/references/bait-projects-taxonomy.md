@@ -98,7 +98,17 @@ animals are drawn or funnelled are excluded the same way as bait: novel
 objects, compost piles and chicken coops (attractants), highway crossing
 structures, and water targets (ponds, water sources, otter latrines, duck
 streams, waterfowl wetlands). In dry country a water source works like bait.
-Cameras named "test" go too. What a camera is aimed at is
+Cameras named "test" go too.
+
+**Projects built around water are removed; single cameras placed at water are
+kept.** A deployment whose feature type is "Water source" inside an ordinary
+survey is a placement choice, like a trail or road camera, and goes into the
+detection model as a covariate (a placed-at-water level or indicator) under
+the rule of controlling for known detection factors (Roland Kays,
+2027-01-02). In the reference build these were about 2,600 deployments, many
+in the arid West, where dropping them would remove much of the region's
+coverage. Remove only true crossing structures (underpasses, overpasses), not
+cameras that merely have "crossing" in their name. What a camera is aimed at is
 not a detection covariate, so the model cannot adjust for it, and these
 projects were unusually low for several species at once in the project
 diagnostic (fish-farm deterrents low for four species, solar arrays for
